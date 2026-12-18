@@ -1,0 +1,21 @@
+# Add the mailgate service next to your existing Cap Standalone + Caddy setup.
+# It must share a docker network with both `cap` (for siteverify) and `caddy`.
+services:
+  mailgate:
+    image: gdnmhr/mailgate:latest
+    restart: unless-stopped
+    environment:
+      CAP_VERIFY_URL: http://cap:3000/${CAP_SITE_KEY}/siteverify
+      CAP_SECRET: ${CAP_SECRET}
+      ALLOWED_ORIGINS: https://gideonmohr.de
+      # RATE_PER_MIN: "5"
+    volumes:
+      - ./mailgate/addresses.json:/config/addresses.json:ro
+    # No `ports:` - only reachable through Caddy on the internal network.
+    # If Caddy runs on the host instead of in docker, use:
+    #   ports: ["127.0.0.1:8080:8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    pids_limit: 64

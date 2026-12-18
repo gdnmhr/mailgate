@@ -1,0 +1,10 @@
+cap.gideonmohr.de {
+	handle /email {
+		reverse_proxy mailgate:8080
+	}
+
+	# existing Cap Standalone route
+	handle {
+		reverse_proxy cap:3000
+	}
+}
